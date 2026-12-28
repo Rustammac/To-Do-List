@@ -9,7 +9,6 @@ interface TodoItemProps {
 
 function TodoItem({ todo, todos, setTodos }: TodoItemProps) {
   const [removing, setRemoving] = useState(false);
-  const [visible, setVisible] = useState(true);
 
   const toggleComplete = () => {
     setTodos(
@@ -19,68 +18,54 @@ function TodoItem({ todo, todos, setTodos }: TodoItemProps) {
 
   const handleDelete = () => {
     setRemoving(true);
-    setTimeout(() => {
-      setVisible(false);
-      setTodos(todos.filter(t => t.id !== todo.id));
-    }, 350);
+    // берём свежий список (prev): пока идёт анимация, он мог измениться
+    setTimeout(() => setTodos(prev => prev.filter(t => t.id !== todo.id)), 350);
   };
-
-  if (!visible) return null;
 
   return (
     <li
-      className="flex items-center gap-3 px-4 py-3 rounded-xl border group list-none transition-all duration-350"
+      className="flex items-center gap-3 px-4 py-3 rounded-xl border list-none"
       style={{
-        background: "#0f0f18",
-        borderColor: todo.priority === "high" ? "rgba(255,87,87,0.15)" : "#1a1a24",
+        background: "#09090b",
+        borderColor: todo.priority === "high" ? "rgba(255,107,107,0.45)" : "#3f3f46",
         opacity: removing ? 0 : 1,
         transform: removing ? "translateX(40px) scaleY(0.5)" : "translateX(0) scaleY(1)",
         transition: "opacity 0.35s ease, transform 0.35s ease",
         animation: "slideIn 0.4s cubic-bezier(0.4,0,0.2,1)",
       }}
     >
-      <style>{`
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateY(-12px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-
-      {/* Checkbox */}
-      <div
+      {/* Чекбокс и текст: одна кнопка, работает и с клавиатуры */}
+      <button
+        type="button"
         onClick={toggleComplete}
-        className="w-[18px] h-[18px] rounded-md flex items-center justify-center flex-shrink-0 cursor-pointer transition-all duration-200"
-        style={{
-          border: `1.5px solid ${todo.completed ? "#c8ff57" : "#333"}`,
-          background: todo.completed ? "#c8ff57" : "transparent",
-        }}
+        aria-pressed={todo.completed}
+        className="flex flex-1 min-w-0 items-center gap-3 text-left cursor-pointer"
       >
-        {todo.completed && (
-          <span className="text-[10px] font-bold text-[#0a0a0f]">✓</span>
-        )}
-      </div>
+        <span
+          className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 border-2 text-sm font-bold text-[#0a0a0f]"
+          style={{
+            borderColor: todo.completed ? "#c8ff57" : "#71717a",
+            background: todo.completed ? "#c8ff57" : "transparent",
+          }}
+        >
+          {todo.completed && "✓"}
+        </span>
+        <span className={`text-base break-words min-w-0 ${todo.completed ? "line-through text-zinc-500" : "text-zinc-100"}`}>
+          {todo.text}
+        </span>
+      </button>
 
-      {/* Text */}
-      <span
-        onClick={toggleComplete}
-        className="flex-1 text-sm cursor-pointer transition-all duration-200"
-        style={{
-          color: todo.completed ? "#333" : "#d0d0d0",
-          textDecoration: todo.completed ? "line-through" : "none",
-        }}
-      >
-        {todo.text}
-      </span>
-
-      {/* Priority badge */}
+      {/* Метка приоритета */}
       {todo.priority === "high" && (
-        <span className="text-[10px] text-[#ff5757] flex-shrink-0">⚡</span>
+        <span className="text-xs text-[#ff6b6b] flex-shrink-0">⚡ Высокий</span>
       )}
 
-      {/* Delete button — появляется при hover */}
+      {/* Удаление: кнопка видна всегда, чтобы работала на телефоне */}
       <button
+        type="button"
         onClick={handleDelete}
-        className="text-[#333] bg-transparent border-none cursor-pointer text-lg px-0.5 flex-shrink-0 opacity-0 group-hover:opacity-100 hover:text-[#ff5757] transition-all duration-200"
+        aria-label={`Удалить задачу: ${todo.text}`}
+        className="w-8 h-8 rounded-lg text-xl text-zinc-400 cursor-pointer flex-shrink-0 hover:text-[#ff6b6b] hover:bg-zinc-800 transition"
       >
         ×
       </button>

@@ -24,12 +24,14 @@ function TodoForm({ todos, setTodos }: TodoFormProps) {
           type="text"
           value={task}
           onChange={(e) => setTask(e.target.value)}
-          placeholder="новая задача..."
-          className="flex-1 bg-[#111118] border border-[#222] rounded-xl px-4 py-3 text-[#f0f0f0] text-sm outline-none placeholder-[#333] font-mono focus:border-[#333] transition-colors"
+          placeholder="Новая задача..."
+          aria-label="Новая задача"
+          className="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-3 text-base text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-[#c8ff57] transition-colors"
         />
         <button
           type="submit"
-          className="bg-[#1a1a24] border border-[#333] rounded-xl text-[#c8ff57] px-5 text-xl cursor-pointer hover:bg-[#c8ff57] hover:text-[#0a0a0f] transition-all duration-200"
+          aria-label="Добавить задачу"
+          className="bg-[#c8ff57] rounded-xl text-[#0a0a0f] px-5 text-2xl font-semibold cursor-pointer hover:brightness-90 transition"
         >
           +
         </button>
@@ -42,14 +44,15 @@ function TodoForm({ todos, setTodos }: TodoFormProps) {
             key={p}
             type="button"
             onClick={() => setPriority(p)}
-            className="px-3 py-1 rounded-full text-[11px] border cursor-pointer font-mono transition-all duration-200"
+            aria-pressed={priority === p}
+            className="px-4 py-1.5 rounded-full text-sm border cursor-pointer transition-all duration-200"
             style={{
-              borderColor: priority === p ? (p === "high" ? "#ff5757" : "#c8ff57") : "#222",
+              borderColor: priority === p ? (p === "high" ? "#ff6b6b" : "#c8ff57") : "#3f3f46",
               background: priority === p ? (p === "high" ? "rgba(255,87,87,0.1)" : "rgba(200,255,87,0.1)") : "transparent",
-              color: priority === p ? (p === "high" ? "#ff5757" : "#c8ff57") : "#444",
+              color: priority === p ? (p === "high" ? "#ff6b6b" : "#c8ff57") : "#a1a1aa",
             }}
           >
-            {p === "high" ? "⚡ высокий" : "· низкий"}
+            {p === "high" ? "⚡ Высокий" : "Обычный"}
           </button>
         ))}
       </div>
